@@ -1,10 +1,7 @@
 .PHONY: all clean
 
 all:
-	bash build_all.sh
-
-fast:
-	bash build_all.sh fast
+	python build_all.py
 
 clean:
 	rm -Rf build
