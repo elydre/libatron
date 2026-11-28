@@ -1,5 +1,6 @@
 import subprocess
 import threading
+import shutil
 import time
 import sys
 import os
@@ -10,6 +11,7 @@ PROFAN_INCLUDE_ADDONS = f"{PROFAN_PATH}/include/addons/"
 LIBATRON_DL_PATH  = "build/www"
 LIBATRON_LOG_PATH = "build/log"
 LIBATRON_OUT_PATH = "build/output"
+LIBATRON_ALIAS_PATH = "build/alias"
 LIBATRON_TOCP_FILE = "build/tocp.txt"
 
 VERBOSE = 0
@@ -78,16 +80,33 @@ def wget_all():
             continue
         execcmd(["wget", e, "-O", path])
 
-wget_all()
+def set_defaut_gcc():
+    gcc = shutil.which("gcc-11")
+    gxx = shutil.which("g++-11")
 
-rm_stuff([PROFAN_PATH, LIBATRON_OUT_PATH, LIBATRON_LOG_PATH, LIBATRON_TOCP_FILE])
+    if not gcc:
+        fatal("gcc-11 not found")
+    if not gxx:
+        fatal("g++-11 not found")
 
-os.environ["PROFANOS_KIND"]  = "1"
-os.environ["PROFANOS_OPTIM"] = "2"
-os.environ["LIBATRON_DL_PATH"] = os.path.abspath(LIBATRON_DL_PATH)
-os.environ["LIBATRON_OUT_PATH"] = os.path.abspath(LIBATRON_OUT_PATH)
-os.environ["PROFAN_PATH"] = os.path.abspath(PROFAN_PATH)
+    execcmd(["mkdir", "-p", LIBATRON_ALIAS_PATH])
+
+    execcmd(["ln", "-s", gcc, os.path.join(LIBATRON_ALIAS_PATH, "gcc")])
+    execcmd(["ln", "-s", gxx, os.path.join(LIBATRON_ALIAS_PATH, "g++")])
+
+    os.environ["PATH"] = f"{os.path.abspath(LIBATRON_ALIAS_PATH)}:{os.environ['PATH']}"
+    
+rm_stuff([PROFAN_PATH, LIBATRON_OUT_PATH, LIBATRON_LOG_PATH, LIBATRON_TOCP_FILE, LIBATRON_ALIAS_PATH])
+
+os.environ["PROFANOS_KIND"]      = "1"
+os.environ["PROFANOS_OPTIM"]     = "2"
+os.environ["LIBATRON_DL_PATH"]   = os.path.abspath(LIBATRON_DL_PATH)
+os.environ["LIBATRON_OUT_PATH"]  = os.path.abspath(LIBATRON_OUT_PATH)
+os.environ["PROFAN_PATH"]        = os.path.abspath(PROFAN_PATH)
 os.environ["LIBATRON_TOCP_FILE"] = os.path.abspath(LIBATRON_TOCP_FILE)
+
+wget_all()
+set_defaut_gcc()
 
 execcmd(["mkdir", "-p", os.path.dirname(PROFAN_PATH)])
 execcmd(["tar", "-xf", os.path.join(LIBATRON_DL_PATH, "profanOS.tar.gz")])
@@ -122,7 +141,8 @@ execcmd(["touch", LIBATRON_TOCP_FILE])
 
 def compile_bils():
     if have_tty:
-        print(end = "\033[s")
+        sys.stdout.write("\0337")
+        sys.stdout.flush()
 
     class Bil:
         STATUS_WAITING  = 0
@@ -177,8 +197,10 @@ def compile_bils():
         global old_strstate
         
         if have_tty:
-            bar = "=" * 22
-            strstate = f"\033[u{bar}\n"
+            sys.stdout.write("\0338")
+            sys.stdout.flush()
+
+            strstate = "=" * 22 + "\n"
 
             for e in bils:
                 if e.status == Bil.STATUS_FAIL:
@@ -194,7 +216,7 @@ def compile_bils():
 
                 strstate += f"{e.name:15}{strstat}\033[0m    \n"
 
-            strstate += bar
+            strstate += "=" * 22
 
         else:
             dico = {
