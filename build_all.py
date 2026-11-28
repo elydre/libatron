@@ -12,6 +12,13 @@ LIBATRON_LOG_PATH = "build/log"
 LIBATRON_OUT_PATH = "build/output"
 LIBATRON_TOCP_FILE = "build/tocp.txt"
 
+VERBOSE = 0
+
+have_tty = True
+if len(sys.argv) == 2 and sys.argv[1] == "notty":
+    have_tty = False
+elif not os.isatty(1):
+    have_tty = False
 
 WGET_PATHS = {
     "profanOS.tar.gz": "https://github.com/elydre/profanOS/archive/refs/heads/main.tar.gz",
@@ -114,21 +121,22 @@ execcmd(["mkdir", "-p", LIBATRON_OUT_PATH, LIBATRON_LOG_PATH])
 execcmd(["touch", LIBATRON_TOCP_FILE])
 
 def compile_bils():
-    print(end = "\033[s")
+    if have_tty:
+        print(end = "\033[s")
 
     class Bil:
-        STATUS_WATING  = 0
-        STATUS_INBUILD = 1
-        STATUS_ERROR   = 2
-        STATUS_SUCCES  = 3
+        STATUS_WAITING  = 0
+        STATUS_RUNNING = 1
+        STATUS_FAIL   = 2
+        STATUS_SUCCESS  = 3
     
         def __init__(self, name, deps = []):
             self.name = name
             self.deps = deps
-            self.status = Bil.STATUS_WATING
+            self.status = Bil.STATUS_WAITING
 
     def build_bil(bil: Bil):
-        bil.status = Bil.STATUS_INBUILD
+        bil.status = Bil.STATUS_RUNNING
         
         logfile = os.open(os.path.join(LIBATRON_LOG_PATH, f"{bil.name}.txt"), os.O_WRONLY | os.O_CREAT)
         if logfile == -1:
@@ -138,9 +146,9 @@ def compile_bils():
         os.close(logfile)
 
         if result.returncode:
-            bil.status = Bil.STATUS_ERROR
+            bil.status = Bil.STATUS_FAIL
         else:
-            bil.status = Bil.STATUS_SUCCES
+            bil.status = Bil.STATUS_SUCCESS
         
     bils = [
         Bil("aledlang",   []),
@@ -162,38 +170,71 @@ def compile_bils():
         Bil("python",     ["openlibm"]),
     ]
 
+    global old_strstate
+    old_strstate = ""
+
     def draw_state():
-        bar = "=" * 22
-        print(f"\033[u{bar}")
-        strstat = ""
-        for e in bils:
-            if e.status == Bil.STATUS_ERROR:
-                strstat = "\033[101merror"
-            elif e.status == Bil.STATUS_INBUILD:
-                strstat = "\033[96mrunning"
-            elif e.status == Bil.STATUS_WATING:
-                strstat = "\033[93mwait"
-            elif e.status == Bil.STATUS_SUCCES:
-                strstat = "\033[92mdone!"
-            else:
-                strstat = "?"
+        global old_strstate
+        
+        if have_tty:
+            bar = "=" * 22
+            strstate = f"\033[u{bar}\n"
 
-            print(f"{e.name:15}{strstat}\033[0m    ")
+            for e in bils:
+                if e.status == Bil.STATUS_FAIL:
+                    strstat = "\033[101mfail"
+                elif e.status == Bil.STATUS_RUNNING:
+                    strstat = "\033[96mrunning"
+                elif e.status == Bil.STATUS_WAITING:
+                    strstat = "\033[93mwait"
+                elif e.status == Bil.STATUS_SUCCESS:
+                    strstat = "\033[92mdone!"
+                else:
+                    strstat = "?"
 
-        print(bar)
+                strstate += f"{e.name:15}{strstat}\033[0m    \n"
+
+            strstate += bar
+
+        else:
+            dico = {
+                "fail":   0,
+                "running": 0,
+                "waiting": 0,
+                "success": 0
+            }
+
+            for e in bils:
+                dico["fail"]   += e.status == Bil.STATUS_FAIL
+                dico["running"] += e.status == Bil.STATUS_RUNNING
+                dico["waiting"] += e.status == Bil.STATUS_WAITING
+                dico["success"] += e.status == Bil.STATUS_SUCCESS
+
+            strstate = ""
+            for k, e in dico.items():
+                if not e:
+                    continue
+                if strstate:
+                    strstate += f", {k}={e}"
+                else:
+                    strstate += f"[BIL build] {k}={e}"
+
+        if strstate != old_strstate:
+            print(f"{strstate}")
+            old_strstate = strstate
 
 
     def are_build_running():
-        return any(e.status == Bil.STATUS_INBUILD for e in bils)
+        return any(e.status == Bil.STATUS_RUNNING for e in bils)
 
-    while todo := [e for e in bils if e.status == Bil.STATUS_WATING]:
+    while todo := [e for e in bils if e.status == Bil.STATUS_WAITING]:
         buildable = []
 
         for t in todo:
             for dep in t.deps:
                 if dep not in [e.name for e in bils]:
                     fatal(f"unknow dependency {dep}")
-                if dep in [e.name for e in bils if e.status != Bil.STATUS_SUCCES]:
+                if dep in [e.name for e in bils if e.status != Bil.STATUS_SUCCESS]:
                     break
             else:
                 buildable.append(t)
@@ -204,7 +245,8 @@ def compile_bils():
                 time.sleep(0.2)
                 continue
 
-            fatal(f"dependencies {[e.name for e in todo]} cant be build...")
+            print(f"Error: {[e.name for e in todo]} can't be build because a parrent failed")
+            break
 
         for bil in buildable:
             threading.Thread(target = build_bil, args=(bil,)).start()
@@ -214,6 +256,10 @@ def compile_bils():
         time.sleep(0.2)
 
     draw_state()
+
+    for bil in bils:
+        if bil.status == Bil.STATUS_FAIL:
+            print(f"Error: {bil.name} failed to build")
 
 
 compile_bils()
@@ -277,7 +323,7 @@ execcmd([
     os.path.join(LIBATRON_OUT_PATH, "profanOS_headers.tar.gz"),
     "-C",
     headers_dir,
-] + headers)
+] + headers, etcmsg="tar -czf profanOS_headers.tar.gz")
 
 build_files = os.listdir(LIBATRON_OUT_PATH)
 print("\n".join(build_files))
