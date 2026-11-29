@@ -18,17 +18,17 @@ VERBOSE = 0
 
 WGET_PATHS = {
     "profanOS.tar.gz": "https://github.com/elydre/profanOS/archive/refs/heads/main.tar.gz",
-    "binutils-2.44.tar.gz": "https://ftp.wayne.edu/gnu/binutils/binutils-2.44.tar.gz",
-    "es-0.9.2.tar.gz": "https://github.com/wryun/es-shell/releases/download/v0.9.2/es-0.9.2.tar.gz",
-    "gcc-11.2.0.tar.gz": "https://ftp.gnu.org/gnu/gcc/gcc-11.2.0/gcc-11.2.0.tar.gz",
-    "jpeg-10.tar.gz": "https://github.com/libjpeg-turbo/ijg/archive/refs/tags/jpeg-10.tar.gz",
-    "libarchive.tar.gz": "https://github.com/libarchive/libarchive/releases/download/v3.7.7/libarchive-3.7.7.tar.gz",
-    "v1.6.47.tar.gz": "https://github.com/pnggroup/libpng/archive/refs/tags/v1.6.47.tar.gz",
+    # "binutils-2.44.tar.gz": "https://ftp.wayne.edu/gnu/binutils/binutils-2.44.tar.gz",
+    # "es-0.9.2.tar.gz": "https://github.com/wryun/es-shell/releases/download/v0.9.2/es-0.9.2.tar.gz",
+    # "gcc-11.2.0.tar.gz": "https://ftp.gnu.org/gnu/gcc/gcc-11.2.0/gcc-11.2.0.tar.gz",
+    # "jpeg-10.tar.gz": "https://github.com/libjpeg-turbo/ijg/archive/refs/tags/jpeg-10.tar.gz",
+    # "libarchive.tar.gz": "https://github.com/libarchive/libarchive/releases/download/v3.7.7/libarchive-3.7.7.tar.gz",
+    # "v1.6.47.tar.gz": "https://github.com/pnggroup/libpng/archive/refs/tags/v1.6.47.tar.gz",
     "SDL2.tar.gz": "https://github.com/elydre/sdl2-profan/archive/refs/heads/SDL2.tar.gz",
-    "aledlang.tar.gz": "https://github.com/elydre/aledlang/archive/refs/heads/main.tar.gz",
-    "libxml2-2.15.2.tar.xz": "https://download.gnome.org/sources/libxml2/2.15/libxml2-2.15.2.tar.xz",
-    "openssl-3.6.2.tar.gz": "https://github.com/openssl/openssl/releases/download/openssl-3.6.2/openssl-3.6.2.tar.gz",
-    "Python-3.11.11.tgz": "https://www.python.org/ftp/python/3.11.11/Python-3.11.11.tgz"
+    # "aledlang.tar.gz": "https://github.com/elydre/aledlang/archive/refs/heads/main.tar.gz",
+    # "libxml2-2.15.2.tar.xz": "https://download.gnome.org/sources/libxml2/2.15/libxml2-2.15.2.tar.xz",
+    # "openssl-3.6.2.tar.gz": "https://github.com/openssl/openssl/releases/download/openssl-3.6.2/openssl-3.6.2.tar.gz",
+    # "Python-3.11.11.tgz": "https://www.python.org/ftp/python/3.11.11/Python-3.11.11.tgz"
 }
 
 def fatal(msg):
@@ -47,7 +47,7 @@ def execcmd(cmd, capture=True, isfatal=True, etcmsg=""):
     result = subprocess.run(cmd, capture_output=capture, text=True, encoding="utf-8", errors="replace")
 
     if isfatal and result.returncode:
-        fatal(f"command {' '.join(cmd)} failed with code {result.returncode}\nstderr: {result.stderr}")
+        fatal(f"command {' '.join(cmd)} failed with code {result.returncode}\nstderr:\n{result.stderr}")
 
     return result
 
@@ -120,23 +120,23 @@ def compile_bils():
             bil.status = Bil.STATUS_SUCCESS
         
     bils = [
-        Bil("aledlang",   []),
-        Bil("binutils",   ["openlibm"]),
-        Bil("dash"),
-        Bil("es"),
-        Bil("gcc",        ["openlibm"]),
-        Bil("jpeg"),
-        Bil("libarchive"),
-        Bil("libpng",     ["openlibm"]),
+        # Bil("aledlang",   []),
+        # Bil("binutils",   ["openlibm"]),
+        # Bil("dash"),
+        # Bil("es"),
+        # Bil("gcc",        ["openlibm"]),
+        # Bil("jpeg"),
+        # Bil("libarchive"),
+        # Bil("libpng",     ["openlibm"]),
         Bil("libsdl2",    ["openlibm"]),
-        Bil("libxml2",    ["openlibm"]),
-        Bil("limine"),
-        Bil("make"),
-        Bil("nasm"),
+        # Bil("libxml2",    ["openlibm"]),
+        # Bil("limine"),
+        # Bil("make"),
+        # Bil("nasm"),
         Bil("openlibm"),
-        Bil("openssl"),
-        Bil("perl",       ["openlibm"]),
-        Bil("python",     ["openlibm"]),
+        # Bil("openssl"),
+        # Bil("perl",       ["openlibm"]),
+        # Bil("python",     ["openlibm"]),
     ]
 
     global old_strstate

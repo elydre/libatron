@@ -17,10 +17,11 @@ jobs:
         sudo apt update
         sudo apt install -y gcc make python3 binutils-i686-linux-gnu
 
-    - name: make
-      run: |
-        time make www
-        time make notty
+    - name: download sources
+      run: time make www
+
+    - name: compile ports
+      run: time make notty
     
     - name: tar logs
       run: |
