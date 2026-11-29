@@ -8,19 +8,13 @@ import os
 PROFAN_PATH = "build/profanOS"
 PROFAN_INCLUDE_ADDONS = f"{PROFAN_PATH}/include/addons/"
 
-LIBATRON_DL_PATH  = "build/www"
-LIBATRON_LOG_PATH = "build/log"
-LIBATRON_OUT_PATH = "build/output"
+LIBATRON_DL_PATH    = "build/www"
+LIBATRON_LOG_PATH   = "build/log"
+LIBATRON_OUT_PATH   = "build/output"
 LIBATRON_ALIAS_PATH = "build/alias"
-LIBATRON_TOCP_FILE = "build/tocp.txt"
+LIBATRON_TOCP_FILE  = "build/tocp.txt"
 
 VERBOSE = 0
-
-have_tty = True
-if len(sys.argv) == 2 and sys.argv[1] == "notty":
-    have_tty = False
-elif not os.isatty(1):
-    have_tty = False
 
 WGET_PATHS = {
     "profanOS.tar.gz": "https://github.com/elydre/profanOS/archive/refs/heads/main.tar.gz",
@@ -57,7 +51,6 @@ def execcmd(cmd, capture=True, isfatal=True, etcmsg=""):
 
     return result
 
-
 def rm_stuff(l):
     if not l:
         return
@@ -71,7 +64,10 @@ def stuff_in_dir(path, filter):
             l.append(d)
     return l
 
-def wget_all():
+def wget_all(force):
+    if force:
+        rm_stuff([LIBATRON_DL_PATH])
+
     execcmd(["mkdir", "-p", LIBATRON_DL_PATH])
 
     for k, e in WGET_PATHS.items():
@@ -95,49 +91,6 @@ def set_defaut_gcc():
     execcmd(["ln", "-s", gxx, os.path.join(LIBATRON_ALIAS_PATH, "g++")])
 
     os.environ["PATH"] = f"{os.path.abspath(LIBATRON_ALIAS_PATH)}:{os.environ['PATH']}"
-    
-rm_stuff([PROFAN_PATH, LIBATRON_OUT_PATH, LIBATRON_LOG_PATH, LIBATRON_TOCP_FILE, LIBATRON_ALIAS_PATH])
-
-os.environ["PROFANOS_KIND"]      = "1"
-os.environ["PROFANOS_OPTIM"]     = "2"
-os.environ["LIBATRON_DL_PATH"]   = os.path.abspath(LIBATRON_DL_PATH)
-os.environ["LIBATRON_OUT_PATH"]  = os.path.abspath(LIBATRON_OUT_PATH)
-os.environ["PROFAN_PATH"]        = os.path.abspath(PROFAN_PATH)
-os.environ["LIBATRON_TOCP_FILE"] = os.path.abspath(LIBATRON_TOCP_FILE)
-
-wget_all()
-set_defaut_gcc()
-
-execcmd(["mkdir", "-p", os.path.dirname(PROFAN_PATH)])
-execcmd(["tar", "-xf", os.path.join(LIBATRON_DL_PATH, "profanOS.tar.gz")])
-execcmd(["mv", "profanOS-main", PROFAN_PATH])
-
-# copy lib to build with profanOS
-for e in stuff_in_dir("lib", os.path.isdir):
-    execcmd(["cp", "-r", e, os.path.join(PROFAN_PATH, "zlibs")])
-
-# copy headers to profanOS directory
-execcmd(f"mkdir -p {PROFAN_INCLUDE_ADDONS}")
-
-for sub in stuff_in_dir("rsc/headers", os.path.isdir):
-    for elm in os.listdir(sub):
-        path = os.path.join(sub, elm)
-        if os.path.isdir(path):
-            if os.path.exists(os.path.join(PROFAN_INCLUDE_ADDONS, elm)):
-                fatal(f"{elm} already exists in {PROFAN_INCLUDE_ADDONS}")
-            execcmd(["cp", "-r", path, PROFAN_INCLUDE_ADDONS])
-        elif os.path.isfile(path):
-            execcmd(["cp", path, PROFAN_INCLUDE_ADDONS])
-        else:
-            fatal(f"unknow stuff is {sub} dirrectory")
-
-
-# make disk with extra libraries
-execcmd(["make", "-C", PROFAN_PATH, "disk"], etcmsg="make -C profanOS disk // build extra libraries")
-
-# cross compile stuff
-execcmd(["mkdir", "-p", LIBATRON_OUT_PATH, LIBATRON_LOG_PATH])
-execcmd(["touch", LIBATRON_TOCP_FILE])
 
 def compile_bils():
     class Bil:
@@ -277,7 +230,67 @@ def compile_bils():
     for bil in bils:
         if bil.status == Bil.STATUS_FAIL:
             print(f"Error: {bil.name} failed to build")
+    
 
+os.environ["PROFANOS_KIND"]      = "1"
+os.environ["PROFANOS_OPTIM"]     = "2"
+os.environ["LIBATRON_DL_PATH"]   = os.path.abspath(LIBATRON_DL_PATH)
+os.environ["LIBATRON_OUT_PATH"]  = os.path.abspath(LIBATRON_OUT_PATH)
+os.environ["PROFAN_PATH"]        = os.path.abspath(PROFAN_PATH)
+os.environ["LIBATRON_TOCP_FILE"] = os.path.abspath(LIBATRON_TOCP_FILE)
+
+have_tty = os.isatty(1)
+opt_www = False
+
+if len(sys.argv) > 2:
+    print("too many arguments")
+    exit(1)
+
+if len(sys.argv) == 2:
+    if sys.argv[1] == "notty":
+        have_tty = False
+    elif sys.argv[1] == "www":
+        wget_all(True)
+        exit(0)
+    else:
+        print("unkwon argument")
+        exit(1)
+
+rm_stuff([PROFAN_PATH, LIBATRON_OUT_PATH, LIBATRON_LOG_PATH, LIBATRON_TOCP_FILE, LIBATRON_ALIAS_PATH])
+
+wget_all(False)
+set_defaut_gcc()
+
+execcmd(["mkdir", "-p", os.path.dirname(PROFAN_PATH)])
+execcmd(["tar", "-xf", os.path.join(LIBATRON_DL_PATH, "profanOS.tar.gz")])
+execcmd(["mv", "profanOS-main", PROFAN_PATH])
+
+# copy lib to build with profanOS
+for e in stuff_in_dir("lib", os.path.isdir):
+    execcmd(["cp", "-r", e, os.path.join(PROFAN_PATH, "zlibs")])
+
+# copy headers to profanOS directory
+execcmd(f"mkdir -p {PROFAN_INCLUDE_ADDONS}")
+
+for sub in stuff_in_dir("rsc/headers", os.path.isdir):
+    for elm in os.listdir(sub):
+        path = os.path.join(sub, elm)
+        if os.path.isdir(path):
+            if os.path.exists(os.path.join(PROFAN_INCLUDE_ADDONS, elm)):
+                fatal(f"{elm} already exists in {PROFAN_INCLUDE_ADDONS}")
+            execcmd(["cp", "-r", path, PROFAN_INCLUDE_ADDONS])
+        elif os.path.isfile(path):
+            execcmd(["cp", path, PROFAN_INCLUDE_ADDONS])
+        else:
+            fatal(f"unknow stuff is {sub} dirrectory")
+
+
+# make disk with extra libraries
+execcmd(["make", "-C", PROFAN_PATH, "disk"], etcmsg="make -C profanOS disk // build extra libraries")
+
+# cross compile stuff
+execcmd(["mkdir", "-p", LIBATRON_OUT_PATH, LIBATRON_LOG_PATH])
+execcmd(["touch", LIBATRON_TOCP_FILE])
 
 compile_bils()
 
