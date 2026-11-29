@@ -1,10 +1,13 @@
-.PHONY: all clean
+.PHONY: all www notty clean
 
 all:
-	bash build_all.sh
+	python make.py
 
-fast:
-	bash build_all.sh fast
+www:
+	python make.py www
+
+notty:
+	python make.py notty
 
 clean:
-	rm -Rf build
+	rm -rf build

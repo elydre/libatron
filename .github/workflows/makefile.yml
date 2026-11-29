@@ -1,8 +1,6 @@
-name: build libs
+name: execute libatron
 
 on:
-  push:
-    branches: [ "main" ]
   schedule:
     - cron: "00 15 6 * *" # day 6 of each month at 15:00 UTC
   workflow_dispatch:
@@ -16,19 +14,28 @@ jobs:
       
     - name: install dependencies
       run: |
-        sudo apt-get update
-        sudo apt-get install -y gcc make python3 binutils-i686-linux-gnu
+        sudo apt update
+        sudo apt install -y gcc make python3 binutils-i686-linux-gnu
 
-    - name: build libs
+    - name: make
       run: |
-        make
+        time make www
+        time make notty
+    
+    - name: tar logs
+      run: |
+        cd build/
+        tar -czf ../logs.tar.gz log/
+
+    - name: capture build logs
+      uses: actions/upload-artifact@v7
+      with:
+        name: BIL Logs
+        path: logs.tar.gz
 
     - name: Release to GitHub
-      uses: marvinpinto/action-automatic-releases@latest
-      with:
-        title: "Automatic Release"
-        automatic_release_tag: latest
-        repo_token: "${{ secrets.GIT_TOKEN }}"
-        prerelease: false
-        files: |
-          build/*
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        gh release delete latest --yes || true
+        gh release create --prerelease latest build/output/* --title "Automatic Release"
