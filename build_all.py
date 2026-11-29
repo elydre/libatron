@@ -140,10 +140,6 @@ execcmd(["mkdir", "-p", LIBATRON_OUT_PATH, LIBATRON_LOG_PATH])
 execcmd(["touch", LIBATRON_TOCP_FILE])
 
 def compile_bils():
-    if have_tty:
-        sys.stdout.write("\0337")
-        sys.stdout.flush()
-
     class Bil:
         STATUS_WAITING  = 0
         STATUS_RUNNING = 1
@@ -197,9 +193,6 @@ def compile_bils():
         global old_strstate
         
         if have_tty:
-            sys.stdout.write("\0338")
-            sys.stdout.flush()
-
             strstate = "=" * 22 + "\n"
 
             for e in bils:
@@ -242,7 +235,9 @@ def compile_bils():
                     strstate += f"[BIL build] {k}={e}"
 
         if strstate != old_strstate:
-            print(f"{strstate}")
+            if have_tty and old_strstate:
+                print("\033[" + str(old_strstate.count("\n") + 2) + "A")
+            print(strstate)
             old_strstate = strstate
 
 

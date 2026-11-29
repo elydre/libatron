@@ -41,10 +41,8 @@ automatically compiled every 6 of month
 To compile libatron on your own machine, install the following packages and run `make`.
 
 ```
-# GCC-11 is recommended
-
 sudo apt update
-sudo apt install -y gcc make python3 binutils-i686-linux-gnu
+sudo apt install -y gcc-11 make python3 binutils-i686-linux-gnu bison flex
 
 make
 ```
