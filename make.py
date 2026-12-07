@@ -5,6 +5,8 @@ import time
 import sys
 import os
 
+PROFAN_BRANCH = "main"
+
 PROFAN_PATH = "build/profanOS"
 PROFAN_INCLUDE_ADDONS = f"{PROFAN_PATH}/include/addons/"
 
@@ -17,7 +19,7 @@ LIBATRON_TOCP_FILE  = "build/tocp.txt"
 VERBOSE = 0
 
 WGET_PATHS = {
-    "profanOS.tar.gz": "https://github.com/elydre/profanOS/archive/refs/heads/main.tar.gz",
+    f"profanOS-{PROFAN_BRANCH}.tar.gz": f"https://github.com/elydre/profanOS/archive/refs/heads/{PROFAN_BRANCH}.tar.gz",
     "binutils-2.44.tar.gz": "https://ftp.wayne.edu/gnu/binutils/binutils-2.44.tar.gz",
     "es-0.9.2.tar.gz": "https://github.com/wryun/es-shell/releases/download/v0.9.2/es-0.9.2.tar.gz",
     "gcc-11.2.0.tar.gz": "https://ftp.gnu.org/gnu/gcc/gcc-11.2.0/gcc-11.2.0.tar.gz",
@@ -262,8 +264,8 @@ wget_all(False)
 set_defaut_gcc()
 
 execcmd(["mkdir", "-p", os.path.dirname(PROFAN_PATH)])
-execcmd(["tar", "-xf", os.path.join(LIBATRON_DL_PATH, "profanOS.tar.gz")])
-execcmd(["mv", "profanOS-main", PROFAN_PATH])
+execcmd(["tar", "-xf", os.path.join(LIBATRON_DL_PATH, f"profanOS-{PROFAN_BRANCH}.tar.gz")])
+execcmd(["mv", f"profanOS-{PROFAN_BRANCH}", PROFAN_PATH])
 
 # copy lib to build with profanOS
 for e in stuff_in_dir("lib", os.path.isdir):
