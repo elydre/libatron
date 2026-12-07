@@ -20,7 +20,7 @@ export LDFLAGS="-Wl,-melf_i386 -nostdlib -L$PROFAN_PATH/out/zlibs -lc"
     no-threads \
     no-ui-console \
     no-autoload-config \
-    no-deprecated \
+    no-afalgeng \
     linux-x86
 
 make -j$(nproc)
