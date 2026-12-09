@@ -51,7 +51,7 @@ chmod +x mycc
 export AR=ar
 
 export CC=$(realpath mycc)
-export CFLAGS="-m32 -march=i686 -ffreestanding -nostdlib -nostdinc -fno-stack-protector -I $PROFAN_PATH/include/zlibs -I $PROFAN_PATH/include/addons -D__profanOS__ -D_3DS"
+export CFLAGS="-m32 -march=i686 -ffreestanding -nostdlib -nostdinc -fno-stack-protector -fno-exceptions -I $PROFAN_PATH/include/zlibs -I $PROFAN_PATH/include/addons -D__profanOS__ -D_3DS"
 export CPPFLAGS="--sysroot=useless -I $PROFAN_PATH/include/zlibs -I $PROFAN_PATH/include/addons"
 
 export LDFLAGS="-m32 -nostdlib -L$PROFAN_PATH/out/zlibs -lc"
