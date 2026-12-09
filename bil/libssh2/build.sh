@@ -36,7 +36,7 @@ EOF
 cat << EOF > mycc
 #!/bin/bash
 
-set -- -fno-exceptions \$(echo "\$@" | sed 's/-Wl,libssh2.so.1/libssh2.so/g')
+set -- -nostdlib \$(echo "\$@" | sed 's/-Wl,libssh2.so.1/libssh2.so/g')
 
 # if -shared, -c, or -E is passed
 if [[ "\$@" == *" -shared "* ]] || [[ "\$@" == *" -c "* ]] || [[ "\$@" == *" -E "* ]]; then
