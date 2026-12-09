@@ -1,6 +1,6 @@
 # libatron
 
-This repo contains a collection of ports for [profanOS](https://github.com/elydre/profanOS),
+Collection of ports for [profanOS](https://github.com/elydre/profanOS),
 automatically compiled every month. All ports are listed in [this json](https://elydre.github.io/profan/addons.json) for script usage.
 
 | Name           | Description              | Version     | source | License |
