@@ -30,11 +30,16 @@ cd $install_dir/include/openssl
 tar --mtime='UTC 2026-01-01' --sort=name --owner=0 --group=0 --numeric-owner -czf $LIBATRON_OUT_PATH/openssl_headers.tar.gz *.h
 cd ../..
 
-cp lib/libcrypto.so $LIBATRON_OUT_PATH/libcrypto.so
-cp lib/libcrypto.a  $LIBATRON_OUT_PATH/libcrypto.a
+cp lib/libcrypto.so $LIBATRON_OUT_PATH
+cp lib/libcrypto.a  $LIBATRON_OUT_PATH
 
-cp lib/libssl.so $LIBATRON_OUT_PATH/libssl.so
-cp lib/libssl.a  $LIBATRON_OUT_PATH/libssl.a
+cp lib/libssl.so $LIBATRON_OUT_PATH
+cp lib/libssl.a  $LIBATRON_OUT_PATH
+
+# also copy libs to profanOS for other ports
+cp -r include/openssl $PROFAN_PATH/include/addons
+cp lib/libcrypto.so $PROFAN_PATH/out/zlibs
+cp lib/libssl.so $PROFAN_PATH/out/zlibs
 
 cd ..
 

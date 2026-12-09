@@ -30,7 +30,9 @@ WGET_PATHS = {
     "aledlang.tar.gz": "https://github.com/elydre/aledlang/archive/refs/heads/main.tar.gz",
     "libxml2-2.15.2.tar.xz": "https://download.gnome.org/sources/libxml2/2.15/libxml2-2.15.2.tar.xz",
     "openssl-3.6.2.tar.gz": "https://github.com/openssl/openssl/releases/download/openssl-3.6.2/openssl-3.6.2.tar.gz",
-    "Python-3.11.11.tgz": "https://www.python.org/ftp/python/3.11.11/Python-3.11.11.tgz"
+    "Python-3.11.11.tgz": "https://www.python.org/ftp/python/3.11.11/Python-3.11.11.tgz",
+    "tiny-curl-8.4.0.tar.gz": "https://curl.se/tiny/tiny-curl-8.4.0.tar.gz",
+    "libssh2-1.11.1.tar.gz": "https://libssh2.org/download/libssh2-1.11.1.tar.gz"
 }
 
 def fatal(msg):
@@ -96,11 +98,11 @@ def set_defaut_gcc():
 
 def compile_bils():
     class Bil:
-        STATUS_WAITING  = 0
+        STATUS_WAITING = 0
         STATUS_RUNNING = 1
-        STATUS_FAIL   = 2
-        STATUS_SUCCESS  = 3
-    
+        STATUS_FAIL    = 2
+        STATUS_SUCCESS = 3
+
         def __init__(self, name, deps = []):
             self.name = name
             self.deps = deps
@@ -108,7 +110,7 @@ def compile_bils():
 
     def build_bil(bil: Bil):
         bil.status = Bil.STATUS_RUNNING
-        
+
         logfile = os.open(os.path.join(LIBATRON_LOG_PATH, f"{bil.name}.txt"), os.O_WRONLY | os.O_CREAT)
         if logfile == -1:
             fatal(f"failed to create logfile for {bil.name}")
@@ -120,10 +122,11 @@ def compile_bils():
             bil.status = Bil.STATUS_FAIL
         else:
             bil.status = Bil.STATUS_SUCCESS
-        
+
     bils = [
-        Bil("aledlang",   []),
+        Bil("aledlang"),
         Bil("binutils",   ["openlibm"]),
+        Bil("curl",       ["openssl", "libssh2"]),
         Bil("dash"),
         Bil("es"),
         Bil("gcc",        ["openlibm"]),
@@ -131,6 +134,7 @@ def compile_bils():
         Bil("libarchive"),
         Bil("libpng",     ["openlibm"]),
         Bil("libsdl2",    ["openlibm"]),
+        Bil("libssh2",    ["openssl"]),
         Bil("libxml2",    ["openlibm"]),
         Bil("limine"),
         Bil("make"),
@@ -146,7 +150,7 @@ def compile_bils():
 
     def draw_state():
         global old_strstate
-        
+
         if have_tty:
             strstate = "=" * 22 + "\n"
 
@@ -217,22 +221,27 @@ def compile_bils():
                 time.sleep(0.2)
                 continue
 
+            draw_state()
             print(f"Error: {[e.name for e in todo]} can't be build because a parrent failed")
             break
 
         for bil in buildable:
             threading.Thread(target = build_bil, args=(bil,)).start()
 
-    while are_build_running():
+    else:
+        while are_build_running():
+            draw_state()
+            time.sleep(0.2)
+
         draw_state()
-        time.sleep(0.2)
 
-    draw_state()
+    fails = [e for e in bils if e.status == Bil.STATUS_FAIL]
 
-    for bil in bils:
-        if bil.status == Bil.STATUS_FAIL:
+    if fails:
+        for bil in fails:
             print(f"Error: {bil.name} failed to build")
-    
+        exit(1)
+
 
 os.environ["PROFANOS_KIND"]      = "1"
 os.environ["PROFANOS_OPTIM"]     = "2"

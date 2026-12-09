@@ -22,18 +22,20 @@ automatically compiled every 6 of month
 | **nasm**       | Netwide Assembler        | 2.16.03     | [here](https://www.nasm.us/) | BSD-2-Clause |
 | **perl**       | Perl interpreter         | 5.40.0      | [here](https://www.perl.org/) | Artistic-2.0 |
 | **python**     | Python interpreter       | 3.11.11     | [here](https://www.python.org/) | PSF-2.0 |
-| **unzip**      | InfoZIP unzip utility    | 6.0         | [here](https://infozip.sourceforge.net/UnZip.html) | unzip |
 | **sed**        | BSD sed implementation   | -           | [here](https://github.com/openbsd/src/tree/master/usr.bin/sed) | as-is |
+| **tiny-curl**  | tiny curl implementation | 8.4.0       | [here](https://curl.se/tiny) | as-is |
+| **unzip**      | InfoZIP unzip utility    | 6.0         | [here](https://infozip.sourceforge.net/UnZip.html) | unzip |
 | -              | -                        | -           | - | - |
 | **libarchive** | bsd archive library      | 3.7.7       | [here](https://github.com/libarchive/libarchive) | various |
 | **libcjson**   | JSON parser              | 1.7.17      | [here](https://github.com/DaveGamble/cJSON) | MIT |
 | **libjpeg**    | TurboJPEG library        | jpeg 10     | [here](https://github.com/libjpeg-turbo/ijg) | IJG |
-| **openlibm**   | Math library             | 0.8.2       | [here](https://github.com/JuliaMath/openlibm) | MIT |
 | **libpng**     | PNG image library        | 1.6.47      | [here](https://github.com/pnggroup/libpng) | libpng |
 | **libschrift** | Font rendering library   | 0.10.2      | [here](https://github.com/tomolt/libschrift) | ISC |
 | **libSDL2**    | Simple Directmedia Layer | 2           | [here](https://github.com/libsdl-org/SDL/tree/SDL2) | as-is |
+| **libssh2**    | SSH2 client library      | 1.11.1      | [here](https://libssh2.org/) | as-is |
 | **libxml2**    | XML parsing library      | 2.15.2      | [here](https://gitlab.gnome.org/GNOME/libxml2) | libxml2 |
-| **openssl**    | TLS library              | 3.6.2       | [here](https://github.com/openssl/openssl) | Apache-2.0 |
+| **openlibm**   | Math library             | 0.8.2       | [here](https://github.com/JuliaMath/openlibm) | MIT |
+| **openssl**    | TLS/SSL library          | 3.6.2       | [here](https://github.com/openssl/openssl) | Apache-2.0 |
 | **zlib**       | Compression library      | 1.3.1.1     | [here](https://github.com/openbsd/src/tree/master/lib/libz) | BSD |
 
 ## Build
