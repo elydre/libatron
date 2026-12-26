@@ -2,7 +2,7 @@ name: execute libatron
 
 on:
   schedule:
-    - cron: "00 15 6 * *" # day 6 of each month at 15:00 UTC
+    - cron: "00 15 2 * *" # day 2 of each month at 15:00 UTC
   workflow_dispatch:
 
 permissions:
